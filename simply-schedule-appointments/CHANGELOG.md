@@ -1,5 +1,19 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.13.13 - 2026-12-01
+
+### Fixes
+
+- Stop users from reaching other customers' appointments by clearing their account email first
+- Stop crafted links from running script on your site through the booking embed
+
+## SSA-VERSION-PREFIX.6.13.11 - 2026-11-24
+
+### Fixes
+
+- Admin app: stop screen readers reading icon names aloud
+- Stop crafted appointment links from acting on your site when an admin opens them
+
 ## SSA-VERSION-PREFIX.6.13.9 - 2026-11-18
 
 ### Fixes

@@ -3,8 +3,8 @@ Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              booking system, appointments, booking, scheduling, appointment booking
 Requires at least: 5.1
-Tested up to:      7.1
-Stable tag:        1.6.13.9
+Tested up to:      7.2
+Stable tag:        1.6.13.13
 Requires PHP:      7.4
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -241,6 +241,16 @@ Please report security bugs found in the source code of the Simply Schedule Appo
 
 == Changelog ==
 
+= 1.6.13.13 - 2026-12-01 =
+
+- Stop users from reaching other customers' appointments by clearing their account email first
+- Stop crafted links from running script on your site through the booking embed
+
+= 1.6.13.11 - 2026-11-24 =
+
+- Admin app: stop screen readers reading icon names aloud
+- Stop crafted appointment links from acting on your site when an admin opens them
+
 = 1.6.13.9 - 2026-11-18 =
 
 - Keep paid bookings as their hold expires, and record why a booking email goes unsent
@@ -297,15 +307,6 @@ Please report security bugs found in the source code of the Simply Schedule Appo
 - Team Booking: re-check the newly selected team member's availability when rescheduling as a client
 - Keep Google Calendar blocks in place while SSA refreshes its copy of the calendar
 - Add a REST read boundary for appointment rows
-
-= 1.6.12.29 - 2026-09-08 =
-
-- Security audit: lock down staff REST reads, rate-limit license key checks, sanitize GCal OAuth error param
-- Support URL: detach orphaned payments and recalculate appointment totals (#255434)
-
-= 1.6.12.26 - 2026-09-01 =
-
-- Stop charging Stripe customers for appointments SSA then refuses to record (#250928)
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

@@ -17,6 +17,10 @@ $translations = array (
     'learnMore' => __( 'Learn more', 'simply-schedule-appointments' ),
     'selected' => __( 'selected', 'simply-schedule-appointments' ),
     'create' => __( 'create', 'simply-schedule-appointments' ),
+    'close' => __( 'Close', 'simply-schedule-appointments' ),
+    'clear' => __( 'Clear', 'simply-schedule-appointments' ),
+    'done' => __( 'Done', 'simply-schedule-appointments' ),
+    'notDone' => __( 'Not done', 'simply-schedule-appointments' ),
   ),
   'actions' => 
   array (
@@ -820,6 +824,7 @@ $translations = array (
         'sandboxMode' => __( 'PayPal is in sandbox mode.', 'simply-schedule-appointments' ),
         'ipn_url' => __( 'IPN Notification URL', 'simply-schedule-appointments' ),
         'ipnCopied' => __( 'Your PayPal IPN Notification URL has been copied to your clipboard', 'simply-schedule-appointments' ),
+        'ipnCopy' => __( 'Copy IPN notification URL', 'simply-schedule-appointments' ),
         'ipnHelpPrefix' => __( 'You must add this URL to your PayPal settings.', 'simply-schedule-appointments' ),
         'ipnHelp' => __( 'Get instructions.', 'simply-schedule-appointments' ),
         'sslWarning' => __( 'A valid SSL certificate is required to use PayPal payments', 'simply-schedule-appointments' ),
@@ -867,6 +872,7 @@ $translations = array (
         'webhookHelpPrefix' => __( 'You must add this URL to', 'simply-schedule-appointments' ),
         'webhookHelpTarget' => __( 'your Stripe account Webhook / Event Destination settings', 'simply-schedule-appointments' ),
         'webhookCopied' => __( 'The webhook / event destination URL has been copied to your clipboard', 'simply-schedule-appointments' ),
+        'webhookCopy' => __( 'Copy webhook URL', 'simply-schedule-appointments' ),
         'webhookSecret' => __( 'Webhook / Event Destination Signing Secret', 'simply-schedule-appointments' ),
         'webhookSecretHelpPrefix' => __( 'Get your signing secret from', 'simply-schedule-appointments' ),
         'paymentMethods' => __( 'Payment Methods', 'simply-schedule-appointments' ),
@@ -885,6 +891,7 @@ $translations = array (
     'notifications' => 
     array (
       'title' => __( 'Notifications', 'simply-schedule-appointments' ),
+      'notificationOptions' => __( 'Notification options', 'simply-schedule-appointments' ),
       'intro' => __( 'These notifications are sent for this appointment type:', 'simply-schedule-appointments' ),
       'empty' => __( 'There are no notifications.', 'simply-schedule-appointments' ),
       'empty_appointment_type' => __( 'There are no notifications sent for this appointment type', 'simply-schedule-appointments' ),
@@ -1096,6 +1103,7 @@ $translations = array (
     array (
       'title' => __( 'Team', 'simply-schedule-appointments' ),
       'action' => __( 'Manage team', 'simply-schedule-appointments' ),
+      'teamMemberOptions' => __( 'Team member options', 'simply-schedule-appointments' ),
       'actions' => 
       array (
         'addNew' => __( 'Add new team member', 'simply-schedule-appointments' ),
@@ -1382,6 +1390,7 @@ $translations = array (
       'actions' => 
       array (
         'addNew' => __( 'Add a new webhook', 'simply-schedule-appointments' ),
+        'options' => __( 'Webhook options', 'simply-schedule-appointments' ),
         'edit' => __( 'Edit webhook', 'simply-schedule-appointments' ),
       ),
       'intro' => __( 'The following webhooks are triggered for this appointment type:', 'simply-schedule-appointments' ),
@@ -1394,6 +1403,7 @@ $translations = array (
         'token_help' => __( 'This token will be sent in the outgoing payload to help you verify the request came from Simply Schedule Appointments', 'simply-schedule-appointments' ),
         'token_error' => __( 'Token is required. Hit the refresh button to generate a random token.', 'simply-schedule-appointments' ),
         'token_copied' => __( 'Token copied to clipboard', 'simply-schedule-appointments' ),
+        'token_refresh' => __( 'Generate a new token', 'simply-schedule-appointments' ),
         'triggers' => __( 'Select the triggers for this webhook:', 'simply-schedule-appointments' ),
         'trigger_single' => __( 'Trigger:', 'simply-schedule-appointments' ),
         'trigger_plural' => __( 'Triggers:', 'simply-schedule-appointments' ),
@@ -1407,6 +1417,7 @@ $translations = array (
         'urls' => __( 'URLs', 'simply-schedule-appointments' ),
         'url_exists' => __( 'That URL has already been added for this webhook', 'simply-schedule-appointments' ),
         'url_invalid' => __( 'Please enter a valid URL', 'simply-schedule-appointments' ),
+        'url_remove' => __( 'Remove URL', 'simply-schedule-appointments' ),
       ),
       'errors' => 
       array (
@@ -1472,6 +1483,7 @@ $translations = array (
     'items' => __( 'Items', 'simply-schedule-appointments' ),
     'quantityError' => __( 'Identical resources must have quantity', 'simply-schedule-appointments' ),
     'oneItem' => __( 'One item', 'simply-schedule-appointments' ),
+    'resourceGroupOptions' => __( 'Resource group options', 'simply-schedule-appointments' ),
   ),
   'appointmentTypes' => 
   array (
@@ -1480,6 +1492,8 @@ $translations = array (
     'titleRegexValidatorError' => __( 'Appointment types title is not valid', 'simply-schedule-appointments' ),
     'empty' => __( 'There are no appointment types.', 'simply-schedule-appointments' ),
     'shortcodeCopied' => __( 'Shortcode copied to clipboard', 'simply-schedule-appointments' ),
+    'shortcodeCopy' => __( 'Copy shortcode', 'simply-schedule-appointments' ),
+    'appointmentTypeOptions' => __( 'Appointment type options', 'simply-schedule-appointments' ),
     'bulkEditExplanation' => __( 'Changes will be applied to the following appointment types: ', 'simply-schedule-appointments' ),
     'duration' => __( 'Duration', 'simply-schedule-appointments' ),
     'durationType' => __( 'Duration Units', 'simply-schedule-appointments' ),
@@ -1621,6 +1635,8 @@ $translations = array (
     'availabilityBlocks' => __( 'Available blocks', 'simply-schedule-appointments' ),
     'availabilityBlocksHelp' => __( 'Define blocks of availability and your customers can select any available time inside those blocks', 'simply-schedule-appointments' ),
     'availabilityToggle' => __( 'Toggle all', 'simply-schedule-appointments' ),
+    'availabilityAddTimeBefore' => __( 'Add an earlier time', 'simply-schedule-appointments' ),
+    'availabilityAddTimeAfter' => __( 'Add a later time', 'simply-schedule-appointments' ),
     'availabilityIncrement' => __( 'Show appointment start times every:', 'simply-schedule-appointments' ),
     'timezoneStyle' => __( 'Appointment timezone', 'simply-schedule-appointments' ),
     'timezoneStyleHelp' => __( 'Is this appointment type associated with a specific timezone?', 'simply-schedule-appointments' ),
@@ -1910,6 +1926,7 @@ $translations = array (
     'pastEmpty' => __( 'No appointments have passed yet.', 'simply-schedule-appointments' ),
     'keepStatus' => __( 'Keep status', 'simply-schedule-appointments' ),
     'close' => __( 'Close', 'simply-schedule-appointments' ),
+    'appointmentOptions' => __( 'Appointment options', 'simply-schedule-appointments' ),
     'confirmStatusChange' => __( 'Confirm change', 'simply-schedule-appointments' ),
     'cancelConfirm' => __( 'Cancel this appointment?', 'simply-schedule-appointments' ),
     'cancelConfirmOk' => __( 'Cancel appointment', 'simply-schedule-appointments' ),
@@ -2034,6 +2051,8 @@ $translations = array (
     'filter' => 
     array (
       'search' => __( 'Search', 'simply-schedule-appointments' ),
+      'searchClose' => __( 'Close search', 'simply-schedule-appointments' ),
+      'searchClear' => __( 'Clear search text', 'simply-schedule-appointments' ),
       'filter' => __( 'Filter', 'simply-schedule-appointments' ),
       'filterClose' => __( 'Close filters', 'simply-schedule-appointments' ),
       'export' => __( 'Export', 'simply-schedule-appointments' ),
@@ -2055,6 +2074,7 @@ $translations = array (
         'title' => __( 'Your Calendar Subscription URL', 'simply-schedule-appointments' ),
         'instructions' => __( 'Paste this link in any iCalendar compatible application to sync your appointments.', 'simply-schedule-appointments' ),
         'urlCopied' => __( 'ICS link copied to clipboard', 'simply-schedule-appointments' ),
+        'urlCopy' => __( 'Copy ICS link', 'simply-schedule-appointments' ),
       ),
     ),
     'group' => 
@@ -2112,6 +2132,9 @@ $translations = array (
   ),
   'support' => 
   array (
+    'statusGood' => __( 'Good', 'simply-schedule-appointments' ),
+    'statusWarning' => __( 'Warning', 'simply-schedule-appointments' ),
+    'statusError' => __( 'Error', 'simply-schedule-appointments' ),
     'externalEvents' => 
     array (
       'openButton' => __( 'External Calendar Events (Debug)', 'simply-schedule-appointments' ),
@@ -2367,6 +2390,8 @@ $translations = array (
   ),
   'tokenText' => 
   array (
+    'preview' => __( 'Preview', 'simply-schedule-appointments' ),
+    'insertToken' => __( 'Insert a token', 'simply-schedule-appointments' ),
     'errors' => 
     array (
       'required' => __( 'This field is required', 'simply-schedule-appointments' ),

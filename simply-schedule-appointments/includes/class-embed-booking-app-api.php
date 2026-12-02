@@ -108,7 +108,9 @@ public function get_embed_code($request)
       }
     }
 
-    $iframe   = ssa()->shortcodes->ssa_booking($att);
+    // Encoded for the script below: pasted into a quoted string, a "\x22" in the markup would close the frame's src and add an attribute.
+    // Slashes stay raw so the script text keeps the frame's address as written; JSON_HEX_TAG already stops a "</script>".
+    $iframe   = wp_json_encode( ssa()->shortcodes->ssa_booking($att), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES );
     // Define the iframe source and the required scripts
     // get site domain 
     $domain = home_url();
@@ -120,7 +122,7 @@ public function get_embed_code($request)
     // Generate the embed code as a JavaScript script
     $embed_code = "(function(w, d) {
     var currentScript = d.currentScript;
-    var iframe = new DOMParser().parseFromString('$iframe', 'text/html').body.firstChild;
+    var iframe = new DOMParser().parseFromString($iframe, 'text/html').body.firstChild;
     iframe.style.display = 'flex';
     currentScript.parentNode.insertBefore(iframe, currentScript);
     function loadScript(src, callback) {

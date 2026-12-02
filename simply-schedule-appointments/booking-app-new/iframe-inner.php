@@ -465,7 +465,7 @@ function ssa_get_language_attributes( $doctype = 'html' ) {
     var ssa_translations = <?php echo json_encode( $ssa->shortcodes->get_translations() ); ?>;
     var ssa_customer_information_defaults = <?php echo json_encode( $ssa->customer_information->get_defaults() ); ?>;
     var ssa_booking_url_settings = <?php echo json_encode( $ssa_booking_url_settings ) ?>;
-    var ssa_token = '<?php echo isset( $_GET['token'] ) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['token'] ) ) ) : '' ?>'
+    var ssa_token = <?php echo wp_json_encode( isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : '', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP ); ?>;
     var ssa_embed_settings = <?php echo json_encode(array("redirect_post_id" => isset($_GET['redirect_post_id'])? sanitize_text_field( wp_unslash( $_GET['redirect_post_id'] ) ): '', "redirect_url" => isset($_GET['redirect_post_id'])? get_permalink(sanitize_text_field( wp_unslash( $_GET['redirect_post_id'] ) )): '')); ?>;
     <?php $ssa_print_availability_edge_cache = $ssa->appointment_type_model->should_print_booking_app_availability_edge_cache(); ?>
     var ssa_availability_edge_cache_timestamp = <?php echo json_encode(gmdate("Y-m-d H:i:s")) ?>;

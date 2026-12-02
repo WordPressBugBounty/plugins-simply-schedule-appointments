@@ -222,7 +222,9 @@ class SSA_Trusted_Email {
 
 	public function handle_email_change( $user_id, $old_user_data ) {
 		$user = get_userdata( $user_id );
-		if ( empty( $user ) || empty( $old_user_data->user_email ) || strtolower( $user->user_email ) === strtolower( $old_user_data->user_email ) ) {
+		// A change from a blank email is a change too: skipping it let an account
+		// blank its email, then take a guest's without the flag.
+		if ( empty( $user ) || strtolower( $user->user_email ) === strtolower( $old_user_data->user_email ) ) {
 			return;
 		}
 

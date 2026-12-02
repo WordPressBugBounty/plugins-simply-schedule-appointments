@@ -858,17 +858,19 @@ class SSA_Shortcodes {
 				$passed_value = preg_replace( '/^(\+)(.*)/', '%2B$2', $passed_value );
 			}
 
-			$escaped_passed_args[ htmlspecialchars( $passed_key ) ] = htmlspecialchars( $passed_value );
+			// Encoded like the value. Left raw, a "&" or "=" in the key would add query keys of its own to the address, such as rest_route.
+			$escaped_passed_args[ rawurlencode( $passed_key ) ] = htmlspecialchars( $passed_value );
 		}
 
 		$link           = add_query_arg( $escaped_passed_args, $link );
 		$lazy_load_mode = apply_filters( 'ssa/performance/lazy_load', false );
+		// esc_attr(), not esc_url(): esc_url() deletes an encoded line break (%0A), which a prefilled multi-line value carries.
 		if ( false === $lazy_load_mode ) {
-			$iframe_src = '<iframe src="' . $link . '" height="400px" width="100%" name="ssa_booking" loading="eager" frameborder="0" data-skip-lazy="1" class="ssa_booking_iframe skip-lazy" title="' . esc_attr__( 'Book a time', 'simply-schedule-appointments' ) . '"></iframe>';
+			$iframe_src = '<iframe src="' . esc_attr( $link ) . '" height="400px" width="100%" name="ssa_booking" loading="eager" frameborder="0" data-skip-lazy="1" class="ssa_booking_iframe skip-lazy" title="' . esc_attr__( 'Book a time', 'simply-schedule-appointments' ) . '"></iframe>';
 		} elseif ( true === $lazy_load_mode ) {
-			$iframe_src = '<iframe src="' . $link . '" height="400px" width="100%" name="ssa_booking" loading="lazy" frameborder="0" class="ssa_booking_iframe" title="' . esc_attr__( 'Book a time', 'simply-schedule-appointments' ) . '"></iframe>';
+			$iframe_src = '<iframe src="' . esc_attr( $link ) . '" height="400px" width="100%" name="ssa_booking" loading="lazy" frameborder="0" class="ssa_booking_iframe" title="' . esc_attr__( 'Book a time', 'simply-schedule-appointments' ) . '"></iframe>';
 		} else {
-			$iframe_src = '<iframe src="' . $link . '" height="400px" width="100%" name="ssa_booking" frameborder="0" class="ssa_booking_iframe" title="' . esc_attr__( 'Book a time', 'simply-schedule-appointments' ) . '"></iframe>';
+			$iframe_src = '<iframe src="' . esc_attr( $link ) . '" height="400px" width="100%" name="ssa_booking" frameborder="0" class="ssa_booking_iframe" title="' . esc_attr__( 'Book a time', 'simply-schedule-appointments' ) . '"></iframe>';
 		}
 
 		return $iframe_src;
