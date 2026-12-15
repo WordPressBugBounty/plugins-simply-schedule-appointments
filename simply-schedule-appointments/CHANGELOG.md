@@ -1,5 +1,12 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.13.15 - 2026-12-08
+
+### Fixes
+
+- Remove the support pin, and keep appointment history loading when a team member can't be read
+- MemberPress: tie membership booking and availability to the logged-in user
+
 ## SSA-VERSION-PREFIX.6.13.13 - 2026-12-01
 
 ### Fixes

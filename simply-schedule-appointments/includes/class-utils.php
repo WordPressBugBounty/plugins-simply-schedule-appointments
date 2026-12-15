@@ -698,6 +698,17 @@ class SSA_Utils {
 		return $appointment_type;
 	}
 
+	// A stored record outlives the team member it names, and the staff files are not in every edition.
+	public static function get_staff_name_or_stand_in( $staff_id ) {
+		$staff_model = ssa()->staff_model;
+		if ( $staff_model instanceof SSA_Missing || null === $staff_model->get_field( 'id', $staff_id ) ) {
+			/* translators: %d: a team member's id number, shown in place of a name that can no longer be read. */
+			return sprintf( __( 'team member #%d', 'simply-schedule-appointments' ), $staff_id );
+		}
+
+		return SSA_Staff_Model::get_staff_name_by_id( $staff_id );
+	}
+
 	public static function get_query_period( ?Period $query_period = null ) {
 		if ( null === $query_period ) {
 			$query_period = SSA_Constants::EPOCH_PERIOD();

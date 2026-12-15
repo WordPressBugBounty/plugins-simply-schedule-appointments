@@ -1228,18 +1228,40 @@ class SSA_Appointment_Type_Model extends SSA_Db_Model {
 		return $this->get_availability($request);
 	}
 
+	/**
+	 * The member whose membership booking limits an availability query applies.
+	 *
+	 * Always the logged-in user. Availability is a public request, so an id it
+	 * carries would otherwise let anyone read another member's limited times, and
+	 * from them that member's remaining quota and membership dates. It belongs in
+	 * the query args because the cache key is built from them: keyed per member,
+	 * one member's limited availability is never served to another.
+	 *
+	 * @param  array $args Availability query args.
+	 * @return int   User id, or 0 when no membership limits apply.
+	 */
+	public function get_availability_user_id( $args ) {
+		if ( empty( $args['mepr_membership_id'] ) ) {
+			return 0;
+		}
+
+		return get_current_user_id();
+	}
+
 	public function get_availability( $request ) {
 		$params = $request->get_params();
 		$args = array();
 		
 		if( isset( $params['query_args'] ) ) {
+			// user_id is deliberately not accepted from the request: see below
 			$args = shortcode_atts( array(
 				'staff_ids_all_required' => array(),
 				'staff_ids_any_required' => array(),
 				'resources_required' => array(),
 				'mepr_membership_id' => 0,
-				'user_id' => 0,
 			), $params['query_args'] );
+
+			$args['user_id'] = $this->get_availability_user_id( $args );
 		}
 
 		if( isset( $params['excluded_appointment_ids'] ) ) {

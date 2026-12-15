@@ -114,15 +114,6 @@ class SSA_Support_Status {
 			}
 		}
 
-		if( current_user_can( 'ssa_manage_site_settings' ) ) {
-			$status = array_merge( 
-				$status, 
-				array( 
-					'support_pin' => $this->get_site_support_pin()
-				) 
-			);
-		}
-
 		return $status;
 	}
 
@@ -603,20 +594,6 @@ class SSA_Support_Status {
 		echo '</div>';
 		echo '</td>';
 		echo '</tr>';
-	}
-
-	public function get_site_support_pin() {
-		$status  = 'good';
-		$value   = true;
-		$notices = array(
-			SSA_Debug::get_site_unique_hash_for_debug_logs()
-		);
-
-		return compact(
-			'status', 
-			'value', 
-			'notices'
-		);
 	}
 
 }

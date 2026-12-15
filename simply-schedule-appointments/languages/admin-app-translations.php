@@ -2324,7 +2324,6 @@ $translations = array (
     'os' => __( 'Operating system', 'simply-schedule-appointments' ),
     'php_version' => __( 'PHP version', 'simply-schedule-appointments' ),
     'php_timezone' => __( 'PHP default timezone', 'simply-schedule-appointments' ),
-    'support_pin' => __( 'SSA support pin', 'simply-schedule-appointments' ),
     'ssa_license' => __( 'License Status', 'simply-schedule-appointments' ),
     'scheduled_events' => __( 'Scheduled events', 'simply-schedule-appointments' ),
     'screenResolution' => __( 'Screen resolution', 'simply-schedule-appointments' ),

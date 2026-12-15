@@ -113,7 +113,9 @@ class SSA_Action_Scheduler {
 
 	
 	public function create_minimal_support_ticket( $params ) {
-		return SSA_Support_Status_Api::ssa_send_support_ticket( $params, $params['debug_logs_hash'] );
+		// A ticket queued by the previous version still carries the retired support pin.
+		unset( $params['debug_logs_hash'] );
+		return SSA_Support_Status_Api::ssa_send_support_ticket( $params );
 	}
 	
 	/**

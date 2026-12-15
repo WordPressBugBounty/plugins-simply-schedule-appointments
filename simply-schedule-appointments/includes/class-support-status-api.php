@@ -284,7 +284,6 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 		if ( isset( $params['export_code'] ) ) {
 			$params['export_code'] = $this->redact_ticket_export_code( $params['export_code'] );
 		}
-		$debug_logs_hash = SSA_Debug::get_site_unique_hash_for_debug_logs();
 		// Stub out the heavy blobs to keep the fallback args small: Action Scheduler
 		// rejects args over 8000 JSON characters, and ssa_schedule_single_action only
 		// logs that, so an oversized fallback is never queued. The slot itself
@@ -303,7 +302,6 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 			'export_code'     => '{}',
 			'global_settings' => '',
 			'time_slot'       => $fallback_time_slot,
-			'debug_logs_hash' => $debug_logs_hash,
 		) );
 		ssa_schedule_single_action( time() + 30, 'ssa/support/send_minimal_support_ticket', array( 'params' => $fallback_params ) );
 		
@@ -320,12 +318,9 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 			unset( $params['include_active_plugins'] );
 		}
 
-		if ( ! empty( $params['include_settings'] ) ) {
-			$params['site_hash_for_debug_logs'] = $debug_logs_hash;
-			unset( $params['include_settings'] );
-		}
+		unset( $params['include_settings'] );
 		
-		$result = self::ssa_send_support_ticket( $params, $debug_logs_hash );
+		$result = self::ssa_send_support_ticket( $params );
 		if ( !is_wp_error( $result ) ) {
 			// remove the queued ticket from the queue
 			ssa_unschedule_all_actions( 'ssa/support/send_minimal_support_ticket' );
@@ -419,7 +414,7 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 		}
 		return wp_json_encode( $export );
 	}
-	public static function ssa_send_support_ticket($params = array(), $debug_logs_hash = '') {
+	public static function ssa_send_support_ticket($params = array()) {
 		$response = wp_remote_post( 'https://api.simplyscheduleappointments.com/support_ticket/', array(
 		    'sslverify' => false,
 			'headers' => array(
@@ -431,13 +426,13 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 		$response_code = wp_remote_retrieve_response_code($response);
 		if( $response_code > 299 || $response_code < 200 ) {
 			ssa_debug_log( "Failed to submit support ticket - invalid response code - response: " .print_r ( $response, true), 100 ); //phpcs:ignore
-			return new WP_Error( 'failed_submission', __( 'Your support ticket failed to be sent, please send details to support@ssaplugin.com',  'simply-schedule-appointments' ), $debug_logs_hash );
+			return new WP_Error( 'failed_submission', __( 'Your support ticket failed to be sent, please send details to support@ssaplugin.com',  'simply-schedule-appointments' ) );
 		}
 		
 		$response = wp_remote_retrieve_body( $response );
 		if ( empty( $response ) ) {
 			ssa_debug_log( "Failed to submit support ticket - response empty - response: " .print_r ( $response, true), 100 ); //phpcs:ignore
-			return new WP_Error( 'empty_response', __( 'No response', 'simply-schedule-appointments' ), $debug_logs_hash );
+			return new WP_Error( 'empty_response', __( 'No response', 'simply-schedule-appointments' ) );
 		}
 		$response = json_decode( $response, true );
 		if ( ! is_array( $response ) ) {
@@ -446,7 +441,7 @@ class SSA_Support_Status_Api extends WP_REST_Controller {
 
 		if ($response['status'] != 'success' ) {
 			ssa_debug_log( "Failed to submit support ticket - status != success - response: " .print_r ( $response, true), 100 ); //phpcs:ignore
-			return new WP_Error( 'failed_submission', __( 'Your support ticket failed to be sent, please send details to support@ssaplugin.com', 'simply-schedule-appointments' ), $debug_logs_hash );
+			return new WP_Error( 'failed_submission', __( 'Your support ticket failed to be sent, please send details to support@ssaplugin.com', 'simply-schedule-appointments' ) );
 		}
 		return $response;
 	}

@@ -1249,6 +1249,10 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 				'excluded_appointment_ids' => array(),
 				// shortcode_atts() drops unlisted keys, so a rule a caller may switch off has to be listed here
 				'appointment_type.min_booking_notice' => true,
+				// MemberPress booking limits. Both default to the query's own defaults,
+				// so a caller that doesn't pass them sees no change.
+				'mepr_membership_id' => 0,
+				'user_id' => 0,
 			), $args );
 
 
@@ -1429,12 +1433,63 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		// 	$params['selected_resources'] = get_current_user_id();
 		// }
 
+		// A booking is credited to a MemberPress membership only when the logged-in
+		// user actually holds it for this appointment type. If they don't, and the
+		// integration is live, the booking is refused rather than quietly repriced.
+		// Managers keep booking on a member's behalf.
+		$membership_availability_args = array();
+		if ( ! empty( $params['mepr_membership']['id'] ) && ! $this->is_privileged_appointment_request() ) {
+			$integration_active = class_exists( 'SSA_Memberpress' )
+				&& $this->plugin->memberpress->is_ssa_mepr_integration_active();
+
+			$authorized_membership_id = $integration_active
+				? $this->plugin->memberpress->get_authorized_membership_id(
+					$params['mepr_membership']['id'],
+					$params['appointment_type_id']
+				)
+				: 0;
+
+			if ( empty( $authorized_membership_id ) && ! $integration_active ) {
+				// No MemberPress on this site, so nothing could be claimed in the first
+				// place. Drop the key and let the normal rules decide, exactly as a site
+				// without the integration has always behaved.
+				$params['mepr_membership'] = array();
+			} elseif ( empty( $authorized_membership_id ) ) {
+				// Refuse rather than quietly falling back to the paid rules. The usual
+				// way to land here is a member whose session expired while the tab sat
+				// open; booking them in unpaid and ownerless, under a confirmation
+				// screen, is worse than asking them to reload.
+				return array(
+					'error' => array(
+						'code'    => 'membership_unverified',
+						'message' => __( "We couldn't confirm your membership for this booking. Please reload the page and try again.", 'simply-schedule-appointments' ),
+						'data'    => array(),
+					),
+				);
+			}
+
+			if ( ! empty( $authorized_membership_id ) ) {
+				// Carry the id the check actually passed, not the raw request value: the
+				// booking's membership meta is written from this, and the limits count
+				// existing bookings by matching it, so "857x" would store as "857x",
+				// match nothing, and hand the member unlimited free bookings.
+				$params['mepr_membership']['id'] = $authorized_membership_id;
+
+				// The slot list applies the membership's booking limits, but the
+				// re-check below doesn't know about them unless it's told.
+				$membership_availability_args = array(
+					'mepr_membership_id' => $authorized_membership_id,
+					'user_id'            => get_current_user_id(),
+				);
+			}
+		}
+
 		$request->set_body_params( $params );
 
 		// Double check availability before we insert
 		$appointment_type    = SSA_Appointment_Type_Object::instance( $params['appointment_type_id'] );
 		$start_date          = new DateTimeImmutable( $params['start_date'] );
-		$is_period_available = $this->is_prospective_appointment_available( $appointment_type, $start_date );
+		$is_period_available = $this->is_prospective_appointment_available( $appointment_type, $start_date, $membership_availability_args );
 
 		if ( empty( $is_period_available ) ) {
 			return array(
@@ -1592,6 +1647,25 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 		return $response;
 	}
 
+	/**
+	 * The membership an appointment was booked under, as recorded on the booking.
+	 *
+	 * Read from the appointment's own meta, never from the request, so a reschedule
+	 * cannot nominate a different membership than the one the booking was made with.
+	 *
+	 * @param  int $appointment_id
+	 * @return int Membership id, or 0 when the booking carries none.
+	 */
+	public function get_appointment_membership_id( $appointment_id ) {
+		if ( empty( $appointment_id ) || ! class_exists( 'SSA_Memberpress' ) ) {
+			return 0;
+		}
+
+		$meta = $this->get_metas( $appointment_id, array( 'mepr_membership_id' ) );
+
+		return isset( $meta['mepr_membership_id'] ) ? (int) $meta['mepr_membership_id'] : 0;
+	}
+
 	public function update_item( $request ) {
 
 		$item_id = $request['id'];
@@ -1673,6 +1747,18 @@ class SSA_Appointment_Model extends SSA_Db_Model {
 					
 					// Make sure to exclude current appointmnent while checking availability
 					$args = array( 'excluded_appointment_ids' => array( $item_id ) );
+
+					// A booking made under a membership keeps its limits when it moves,
+					// or a member reschedules into a week they have already used up. The
+					// membership is the one recorded on the appointment, never a request
+					// value; get_schedule() resolves the member from the session, so this
+					// applies when the member moves their own booking.
+					$membership_id = $this->get_appointment_membership_id( $item_id );
+					if ( ! empty( $membership_id ) && ! $this->is_privileged_appointment_request() ) {
+						$args['mepr_membership_id'] = $membership_id;
+						$args['user_id']            = get_current_user_id();
+					}
+
 					$is_period_available = $this->is_prospective_appointment_available( $appointment_type, $start_date, $args );
 					if ( empty( $is_period_available ) ) {
 						return array(

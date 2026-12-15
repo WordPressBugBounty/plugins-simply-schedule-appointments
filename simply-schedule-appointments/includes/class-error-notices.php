@@ -239,7 +239,7 @@ class SSA_Error_Notices {
 
 			if( ! empty( $value['staff_id'] ) ) {
 				$notice['staff_id'] = $value['staff_id'];
-				$name = SSA_Staff_Model::get_staff_name_by_id( $value['staff_id'] );
+				$name = SSA_Utils::get_staff_name_or_stand_in( $value['staff_id'] );
 				$notice['message'] = $notice['message'] . ' - staff #' . $value['staff_id'] . ' (' . $name . ')';
 			}
 			

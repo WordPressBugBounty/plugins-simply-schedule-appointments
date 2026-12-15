@@ -66,12 +66,12 @@ class SSA_Debug {
 	}
 
 	public function display_ssa_debug_logs() {
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only debug log display gated by a site-unique hash token; no state change.
-		if ( empty( $_GET['ssa-debug-logs'] )) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only debug log display gated by current_user_can( 'ssa_manage_site_settings' ); no state change.
+		if ( ! isset( $_GET['ssa-debug-logs'] ) ) {
 			return;
 		}
 
-		if ( self::get_site_unique_hash_for_debug_logs() !== sanitize_text_field( wp_unslash( $_GET['ssa-debug-logs'] ) ) ) {
+		if ( ! current_user_can( 'ssa_manage_site_settings' ) ) {
 			return;
 		}
 		
@@ -122,15 +122,11 @@ class SSA_Debug {
 		// phpcs:enable WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 	}
 
-	public static function get_site_unique_hash_for_debug_logs() {
-		return SSA_Utils::site_unique_hash( 'ssa-debug-logs' );
-	}
-
 	public function display_ssa_revisions_logs() {
 
 		$args = array();
 
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only debug display reached only via display_ssa_debug_logs() after a site-unique hash gate; no state change.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only debug display reached only via display_ssa_debug_logs() after its capability gate; no state change.
 		if ( ! empty( $_GET['appointment_id'] )) {
 			$args['appointment_id'] = sanitize_text_field( wp_unslash( $_GET['appointment_id'] ) );
 		}
@@ -172,7 +168,7 @@ class SSA_Debug {
 	public function display_ssa_revisions_meta_logs() {
 		$args = array();
 
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only debug display reached only via display_ssa_debug_logs() after a site-unique hash gate; no state change.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only debug display reached only via display_ssa_debug_logs() after its capability gate; no state change.
 		if ( ! empty( $_GET['revision_id'] )) {
 			$args['revision_id'] = sanitize_text_field( wp_unslash( $_GET['revision_id'] ) );
 		}

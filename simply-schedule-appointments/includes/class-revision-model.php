@@ -1009,7 +1009,7 @@ class SSA_Revision_Model extends SSA_Db_Model {
 									$staff_names = array();
 									
 									foreach ( $staff_ids as $staff_id ) {
-										$name = SSA_Staff_Model::get_staff_name_by_id( $staff_id );
+										$name = SSA_Utils::get_staff_name_or_stand_in( $staff_id );
 										array_push($staff_names, $name);
 									}
 									if ( empty( $staff_names ) ) {
