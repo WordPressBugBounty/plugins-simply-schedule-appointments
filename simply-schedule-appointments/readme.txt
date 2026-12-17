@@ -1,10 +1,10 @@
-=== Simply Schedule Appointments ===
+=== Appointment Booking Calendar — Simply Schedule Appointments Booking Plugin ===
 Contributors:      croixhaug, nataliemac, simplyscheduleappointments
 Donate link:       https://simplyscheduleappointments.com
 Tags:              booking system, appointments, booking, scheduling, appointment booking
 Requires at least: 5.1
 Tested up to:      7.2
-Stable tag:        1.6.13.16
+Stable tag:        1.6.13.17
 Requires PHP:      7.4
 License:           GPLv2
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
@@ -241,6 +241,10 @@ Please report security bugs found in the source code of the Simply Schedule Appo
 
 == Changelog ==
 
+= 1.6.13.17 - 2026-12-17 =
+
+- On multisite networks that run SSA on only some sites, trust an account's email only once it has been verified
+
 = 1.6.13.15 - 2026-12-08 =
 
 - Remove the support pin, and keep appointment history loading when a team member can't be read
@@ -301,10 +305,6 @@ Please report security bugs found in the source code of the Simply Schedule Appo
 - Tighten who can read and change booking data over the REST API, and fix PayPal and Zoom errors, WooCommerce double bookings, the admin not loading, and field settings lost on downgrade
 - Sort Google Calendar blocks by start time before building the schedule
 - Stop the Contact Support form failing on PHP 7.4 and 8.0, and send the chosen time slot with Availability Detective tickets
-
-= 1.6.12.35 - 2026-09-29 =
-
-- Fix google calendar events with same start time
 
 
 For older changelog entries, please see the [additional CHANGELOG.md file](https://plugins.svn.wordpress.org/simply-schedule-appointments/trunk/CHANGELOG.md) delivered with the plugin.

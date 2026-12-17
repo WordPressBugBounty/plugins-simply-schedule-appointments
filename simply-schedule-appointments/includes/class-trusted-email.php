@@ -20,9 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * through the emailed link, a multisite activation link, or the verification
  * link My Appointments emails. Accounts from before this rule carry no flag and
  * match as they always did.
+ *
+ * A network that runs SSA on some sites only shares each account's email with
+ * sites where none of this runs. There an email counts only while it is an
+ * address the site reached.
+ *
+ * Whoever can already read every booking is never held back by any of this,
+ * and that admin's word proves an address for someone else. A network's site
+ * admin answers for their own site only, so their word counts there alone.
  */
 class SSA_Trusted_Email {
 	const UNTRUSTED_META = 'ssa_untrusted_email';
+	const PROVEN_META    = 'ssa_proven_email';
 	const LINK_META      = 'ssa_email_verification_link';
 
 	const SEND_ACTION = 'ssa_send_email_verification';
@@ -55,6 +64,104 @@ class SSA_Trusted_Email {
 		// On the front end, not admin-post.php: WooCommerce and lock-down plugins
 		// keep customers out of wp-admin.
 		add_action( 'init', array( $this, 'handle_verification_requests' ) );
+		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+	}
+
+	public function register_routes() {
+		register_rest_route(
+			'ssa/v1',
+			'/appointments/(?P<id>[\d]+)/customer_email',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_customer_email' ),
+					'permission_callback' => array( $this, 'current_user_is_ssa_admin' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'confirm_customer_email' ),
+					'permission_callback' => array( $this, 'current_user_is_ssa_admin' ),
+					'args'                => array(
+						'email' => array(
+							'type'     => 'string',
+							'required' => true,
+						),
+					),
+				),
+			)
+		);
+	}
+
+	public function current_user_is_ssa_admin() {
+		return is_user_logged_in() && $this->is_ssa_admin( wp_get_current_user() );
+	}
+
+	// For the booking's details: whether the booking stays out of its customer's
+	// lists, and the address an admin could confirm to bring it back.
+	public function get_customer_email( WP_REST_Request $request ) {
+		$unproven = $this->get_unproven_booking_email( (int) $request['id'] );
+
+		return rest_ensure_response(
+			array(
+				'response_code' => 200,
+				'error'         => '',
+				'data'          => $unproven ? array(
+					'hidden'   => true,
+					'email'    => $unproven['email'],
+					'name'     => $unproven['user']->display_name,
+					'username' => $unproven['user']->user_login,
+				) : array( 'hidden' => false ),
+			)
+		);
+	}
+
+	// Confirms only the address the admin was shown.
+	public function confirm_customer_email( WP_REST_Request $request ) {
+		$unproven = $this->get_unproven_booking_email( (int) $request['id'] );
+		if ( $unproven && strtolower( (string) $request['email'] ) === $unproven['email'] ) {
+			$this->confirm_as_admin( $unproven['user'], $unproven['email'] );
+		}
+
+		return $this->get_customer_email( $request );
+	}
+
+	private function get_unproven_booking_email( $appointment_id ) {
+		$appointment = (array) $this->plugin->appointment_model->get( $appointment_id );
+		$user        = empty( $appointment['customer_id'] ) ? false : get_userdata( (int) $appointment['customer_id'] );
+		$email       = $appointment['customer_information']['Email'] ?? '';
+		if ( ! $user || ! is_string( $email ) || ! is_email( $email ) || ! $this->is_claimed_by_unproven_email( $user->ID, $appointment ) ) {
+			return null;
+		}
+
+		return array(
+			'user'  => $user,
+			'email' => strtolower( $email ),
+		);
+	}
+
+	// An admin's word that the address is the account's proves it, as its emailed
+	// link would: everywhere from a network admin, on this site from a site's admin.
+	public function confirm_as_admin( WP_User $user, $email ) {
+		if ( ! $this->current_user_is_ssa_admin() || ! is_string( $email ) || ! is_email( $email ) ) {
+			return false;
+		}
+
+		$this->trust( $user->ID, $email, ! $this->is_operator_acting_on( $user->ID ) );
+		return true;
+	}
+
+	// The account behind an email it never proved, for an admin to decide on.
+	public function describe_for_admin( $user ) {
+		if ( ! $user instanceof WP_User || ! $this->current_user_is_ssa_admin() ) {
+			return null;
+		}
+
+		return array(
+			'id'       => $user->ID,
+			'name'     => $user->display_name,
+			'username' => $user->user_login,
+			'email'    => $user->user_email,
+		);
 	}
 
 	public function handle_verification_requests() {
@@ -147,6 +254,54 @@ class SSA_Trusted_Email {
 
 	public function is_trusted( $user ) {
 		$user = $user instanceof WP_User ? $user : get_userdata( (int) $user );
+		if ( empty( $user ) ) {
+			return false;
+		}
+
+		if ( $this->is_ssa_admin( $user ) ) {
+			return true;
+		}
+
+		$email = strtolower( (string) $user->user_email );
+		if ( '' === $email ) {
+			return false;
+		}
+
+		if ( in_array( $email, $this->get_addresses( $user->ID, $this->site_meta_key() ), true ) ) {
+			return true;
+		}
+
+		if ( $this->email_identifies_account() ) {
+			return $this->is_unflagged( $user );
+		}
+
+		return in_array( $email, $this->get_addresses( $user->ID, self::PROVEN_META ), true );
+	}
+
+	// An email can add nothing to what this account already reads.
+	private function can_read_every_booking( $user ) {
+		return user_can( $user, 'ssa_manage_others_appointments' ) || user_can( $user, 'ssa_manage_site_settings' );
+	}
+
+	// Trust also links the team member record that holds the email, so skipping
+	// the proof takes both: reading every booking and managing the team.
+	private function is_ssa_admin( $user ) {
+		return $this->can_read_every_booking( $user ) && user_can( $user, 'ssa_manage_staff' );
+	}
+
+	// Whether this install sees every change to an account's email.
+	public function email_identifies_account() {
+		if ( ! is_multisite() ) {
+			return true;
+		}
+
+		$network_plugins = (array) get_site_option( 'active_sitewide_plugins', array() );
+
+		return isset( $network_plugins[ SSA_PLUGIN_BASENAME ] );
+	}
+
+	private function is_unflagged( $user ) {
+		$user = $user instanceof WP_User ? $user : get_userdata( (int) $user );
 		if ( empty( $user ) || empty( $user->user_email ) ) {
 			return false;
 		}
@@ -154,13 +309,45 @@ class SSA_Trusted_Email {
 		return ! in_array( strtolower( $user->user_email ), get_user_meta( $user->ID, self::UNTRUSTED_META ), true );
 	}
 
+	// One row per address. An address stays proven after the account moves on
+	// from it, so the bookings made with it stay the account's.
+	private function get_addresses( $user_id, $meta_key ) {
+		return array_values( array_filter( (array) get_user_meta( $user_id, $meta_key ), 'is_string' ) );
+	}
+
+	private function add_address( $user_id, $meta_key, $email ) {
+		$email = strtolower( (string) $email );
+		if ( '' !== $email && ! in_array( $email, $this->get_addresses( $user_id, $meta_key ), true ) ) {
+			add_user_meta( $user_id, $meta_key, $email );
+		}
+	}
+
+	// The addresses this site's own admins vouched for, kept apart from the
+	// account's own proof, which counts on every site.
+	protected function site_meta_key() {
+		global $wpdb;
+
+		return $wpdb->get_blog_prefix() . self::PROVEN_META;
+	}
+
+	private function remember_proven_email( WP_User $user ) {
+		if ( ! $this->email_identifies_account() ) {
+			$this->add_address( $user->ID, self::PROVEN_META, $user->user_email );
+		}
+	}
+
 	// Whether a booking saved under this account got there only by an email the
 	// account holds or held unproven: the booking code saves a booking under
 	// whichever account has its email. A booking the account made itself while
 	// logged in is its own either way.
 	public function is_claimed_by_unproven_email( $user_id, array $appointment ) {
-		$unproven = $user_id ? get_user_meta( $user_id, self::UNTRUSTED_META ) : array();
-		if ( empty( $unproven ) ) {
+		$email_counts = $this->email_identifies_account();
+		$unproven     = $user_id ? get_user_meta( $user_id, self::UNTRUSTED_META ) : array();
+		if ( $email_counts && empty( $unproven ) ) {
+			return false;
+		}
+
+		if ( $user_id && $this->can_read_every_booking( $user_id ) ) {
 			return false;
 		}
 
@@ -174,11 +361,27 @@ class SSA_Trusted_Email {
 			return true;
 		}
 
+		if ( (int) $appointment['author_id'] === (int) $user_id ) {
+			return false;
+		}
+
 		// A row saved through the API can hold Email as a list. It matches no
 		// address, so it counts as unproven.
 		$email = $appointment['customer_information']['Email'] ?? '';
+		if ( ! is_string( $email ) ) {
+			return true;
+		}
 
-		return (int) $appointment['author_id'] !== (int) $user_id && ( ! is_string( $email ) || in_array( strtolower( $email ), $unproven, true ) );
+		$email = strtolower( $email );
+		if ( in_array( $email, $this->get_addresses( $user_id, $this->site_meta_key() ), true ) ) {
+			return false;
+		}
+
+		if ( ! $email_counts ) {
+			return ! in_array( $email, $this->get_addresses( $user_id, self::PROVEN_META ), true );
+		}
+
+		return in_array( $email, $unproven, true );
 	}
 
 	// Leaves out, from the logged-in account's lists, the bookings that are its
@@ -217,6 +420,12 @@ class SSA_Trusted_Email {
 		if ( ! $this->is_operator_acting_on( $user_id ) ) {
 			$this->distrust( get_userdata( $user_id ) );
 			$this->flagged_now[ (int) $user_id ] = true;
+			// A network's site admin who adds the account vouches for it on this site.
+			if ( $this->is_site_admin_acting_on( $user_id ) ) {
+				$this->trust( $user_id, null, true );
+			}
+		} else {
+			$this->remember_proven_email( get_userdata( $user_id ) );
 		}
 	}
 
@@ -230,7 +439,8 @@ class SSA_Trusted_Email {
 
 		if ( $this->is_operator_acting_on( $user_id ) || $this->is_core_confirmed_change( $user ) ) {
 			delete_user_meta( $user_id, self::UNTRUSTED_META, strtolower( $user->user_email ) );
-		} elseif ( get_current_user_id() === (int) $user_id || ! $this->is_trusted( $old_user_data ) ) {
+			$this->remember_proven_email( $user );
+		} elseif ( get_current_user_id() === (int) $user_id || ! $this->is_unflagged( $old_user_data ) ) {
 			// The account's own change, or one by no one that inherits the old address's standing.
 			$this->distrust( $user );
 		}
@@ -239,7 +449,7 @@ class SSA_Trusted_Email {
 	// The flag keeps the address, one row each. An address the account moves on
 	// from without proving stays on record, for only_own_bookings().
 	private function distrust( WP_User $user ) {
-		if ( $this->is_trusted( $user ) ) {
+		if ( $this->is_unflagged( $user ) ) {
 			add_user_meta( $user->ID, self::UNTRUSTED_META, strtolower( $user->user_email ) );
 		}
 	}
@@ -266,15 +476,31 @@ class SSA_Trusted_Email {
 
 	// A proof that arrives after the sign-up or email change, so what waited on it
 	// (a team member's record) can link now. An email change needs no signal:
-	// profile_update already carries it.
-	private function trust( $user_id ) {
+	// profile_update already carries it. The address defaults to the account's
+	// own; an admin can vouch for an older one.
+	private function trust( $user_id, $email = null, $on_this_site_only = false ) {
 		$user = get_userdata( $user_id );
-		if ( $user && delete_user_meta( $user_id, self::UNTRUSTED_META, strtolower( $user->user_email ) ) ) {
+		if ( ! $user ) {
+			return;
+		}
+
+		$email       = strtolower( null === $email ? $user->user_email : $email );
+		$was_trusted = $this->is_trusted( $user );
+		if ( $on_this_site_only ) {
+			$this->add_address( $user_id, $this->site_meta_key(), $email );
+		} else {
+			delete_user_meta( $user_id, self::UNTRUSTED_META, $email );
+			if ( ! $this->email_identifies_account() ) {
+				$this->add_address( $user_id, self::PROVEN_META, $email );
+			}
+		}
+		if ( ! $was_trusted && $this->is_trusted( $user ) ) {
 			do_action( 'ssa/user/email_trusted', (int) $user_id );
 		}
 	}
 
 	// Someone allowed to edit the user, or a WP-CLI run, vouches for the address.
+	// On a network only a network admin may edit another account.
 	private function is_operator_acting_on( $user_id ) {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			return true;
@@ -283,6 +509,12 @@ class SSA_Trusted_Email {
 		$current_user_id = get_current_user_id();
 
 		return $current_user_id && (int) $user_id !== $current_user_id && current_user_can( 'edit_user', $user_id );
+	}
+
+	private function is_site_admin_acting_on( $user_id ) {
+		$current_user_id = get_current_user_id();
+
+		return $current_user_id && (int) $user_id !== $current_user_id && $this->is_ssa_admin( $current_user_id );
 	}
 
 	// Core fires no hook of its own for the profile-page change it confirms by

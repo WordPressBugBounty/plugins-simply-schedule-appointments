@@ -1280,6 +1280,15 @@ $translations = array (
         'okText' => __( 'Connect to user', 'simply-schedule-appointments' ),
         'cancelText' => __( 'Cancel email address change', 'simply-schedule-appointments' ),
       ),
+      'linkUnverified' => 
+      array (
+        'title' => __( 'Link this account?', 'simply-schedule-appointments' ),
+        'htmlIntro' => __( 'This email address belongs to an account that has not verified it yet:', 'simply-schedule-appointments' ),
+        'username' => __( 'Username', 'simply-schedule-appointments' ),
+        'htmlExplanation' => __( 'Only link it if you know this account is theirs. Linking it also confirms the email address for them.', 'simply-schedule-appointments' ),
+        'okText' => __( 'Link account', 'simply-schedule-appointments' ),
+        'cancelText' => __( 'Not now', 'simply-schedule-appointments' ),
+      ),
       'loading' => __( 'Loading team', 'simply-schedule-appointments' ),
       'not_connected' => 
       array (
@@ -1969,6 +1978,10 @@ $translations = array (
     'created' => __( 'Created', 'simply-schedule-appointments' ),
     'author' => __( 'Booked by', 'simply-schedule-appointments' ),
     'customer' => __( 'Customer', 'simply-schedule-appointments' ),
+    'customerEmailHidden' => __( 'This appointment does not show in the customer\'s list of appointments, because they have not verified this email address:', 'simply-schedule-appointments' ),
+    'confirmEmail' => __( 'Confirm email', 'simply-schedule-appointments' ),
+    'confirmEmailTitle' => __( 'Confirm this email address?', 'simply-schedule-appointments' ),
+    'confirmEmailExplanation' => __( 'This account will then see every appointment booked with this email address. Only confirm it if you know this account belongs to the customer.', 'simply-schedule-appointments' ),
     'lastMod' => __( 'Last modified', 'simply-schedule-appointments' ),
     'errorNotFound' => __( 'Appointment not found', 'simply-schedule-appointments' ),
     'errorNotFoundDescription' => __( 'We weren\'t able to find that appointment on the books.', 'simply-schedule-appointments' ),

@@ -1,5 +1,11 @@
 # Changelog
 
+## SSA-VERSION-PREFIX.6.13.17 - 2026-12-17
+
+### Fixes
+
+- On multisite networks that run SSA on only some sites, trust an account's email only once it has been verified
+
 ## SSA-VERSION-PREFIX.6.13.15 - 2026-12-08
 
 ### Fixes
@@ -115,7 +121,7 @@
 ### Fixes
 
 - Check the appointment's own resource when it is rescheduled
-- Harden Patchstack CSRF residuals: purge CSV [3], template token leak [5], unrevocable read token [6]
+- Harden Patchstack CSRF residuals: purge CSV \[3\], template token leak \[5\], unrevocable read token \[6\]
 
 ## SSA-VERSION-PREFIX.6.12.23 - 2026-08-18
 
@@ -175,7 +181,7 @@
 
 ### Fixes
 
-- PatchStack [Security][Broken Access Control] Simply Schedule Appointments plugin <= 1.6.12.0 is vulnerable to Broken Access Control
+- PatchStack \[Security\]\[Broken Access Control\] Simply Schedule Appointments plugin \<= 1.6.12.0 is vulnerable to Broken Access Control
 
 ## SSA-VERSION-PREFIX.6.12.4 - 2026-06-16
 
@@ -222,7 +228,7 @@
 - 💰Bug/Ticket: Database size issues and fatal error in async
 - Prevent token-authenticated modification of admin-controlled appointment fields (CVE-2026-6723)
 - fix(security): strip append_where_sql from REST requests
-- WordFence Vulnerability Appointment Booking Calendar <= 1.6.11.0 - Missing Authorization to Unauthenticated Arbitrary Modification via Bulk Appointments REST API Endpoint
+- WordFence Vulnerability Appointment Booking Calendar \<= 1.6.11.0 - Missing Authorization to Unauthenticated Arbitrary Modification via Bulk Appointments REST API Endpoint
 
 ## SSA-VERSION-PREFIX.6.11.7 - 2026-05-12
 
@@ -257,7 +263,7 @@
 
 ### Fixes
 
-- ‼️Wordfence Vulnerability - Appointment Booking Calendar <= 1.6.10.2 - Unauthenticated Arbitrary Appointment Deletion via Public Nonce
+- ‼️Wordfence Vulnerability - Appointment Booking Calendar \<= 1.6.10.2 - Unauthenticated Arbitrary Appointment Deletion via Public Nonce
 - Fix availability cache collision across resources within a group
 - Reset skippedTime when selecting a new date in Express view
 - Defer iframe booking init until visible in parent viewport
@@ -2238,7 +2244,7 @@
 - Added: Event tracking – SSA can post events to your analytics or advertising tools as your customers go through the booking process
 - Added: Elementor integration – new SSA widgets so you can easily drag booking forms (or a summary of the logged in user's upcoming appointments) right onto your page
 - Added: Logged in users' information is automatically filled in the booking form (except for administrators since you are likely booking an appointment for your customer)
-- Added: [ssa_upcoming_appointments] shortcode to display the logged in user's upcoming appointments
+- Added: \[ssa_upcoming_appointments\] shortcode to display the logged in user's upcoming appointments
 - Improved: Deleting appointment types API call works now on servers that restrict use of the DELETE method
 - Improved: Assign customer's user id based on email address even when user is logged out
 - Improved: Display of timezone in customer email notifications
